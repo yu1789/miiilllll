@@ -16,10 +16,10 @@ ROOT = Path(__file__).resolve().parent.parent
 # 公開前に埋める項目
 # ---------------------------------------------------------------------------
 CONFIG = {
-    "developer": "",      # 開発者名（例: miiilllll）
-    "email": "",          # サポート用メールアドレス
+    "developer": "miiilllll",      # 開発者名（例: miiilllll）
+    "email": "mil.appdev@gmail.com",          # サポート用メールアドレス
     "play_url": "",       # Google Play のストアURL（未公開なら空欄で「近日公開」表示）
-    "policy_date": "",    # プライバシーポリシー制定日（例: 2026-12-02）
+    "policy_date": "2026-12-2",    # プライバシーポリシー制定日（例: 2026-12-02）
 }
 
 LANGS = ["ja", "en", "zh"]

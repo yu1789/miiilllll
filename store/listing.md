@@ -196,5 +196,6 @@ Notes:
 | プライバシーポリシー | https://yu1789.github.io/miiilllll/privacy/ |
 | アプリアイコン（512×512） | `store/icon-512.png` |
 | フィーチャーグラフィック（1024×500） | `store/feature-ja.png` / `feature-en.png` / `feature-zh.png` |
+| スクリーンショット（1080×1920・各言語8枚） | `store/screenshots/ja/` / `en/` / `zh/`（ファイル名の番号順に登録） |
 | データ セーフティ | データを収集しない・データを共有しない |
 | 広告 | 含まない |

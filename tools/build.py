@@ -7,6 +7,7 @@
 
 文章を直すときも、HTML ではなくこのファイルを編集して再生成してください。
 """
+import json
 from html import escape
 from pathlib import Path
 
@@ -22,7 +23,11 @@ CONFIG = {
     "policy_date": "2026-12-2",    # プライバシーポリシー制定日（例: 2026-12-02）
 }
 
+# 公開URL（末尾の / を付ける）。canonical・hreflang・sitemap.xml に使う
+SITE_URL = "https://yu1789.github.io/miiilllll/"
+
 LANGS = ["ja", "en", "zh"]
+OG_LOCALE = {"ja": "ja_JP", "en": "en_US", "zh": "zh_CN"}
 LANG_LABEL = {"ja": "日本語", "en": "English", "zh": "中文"}
 HTML_LANG = {"ja": "ja", "en": "en", "zh": "zh-Hans"}
 PAGES = ["index", "privacy", "support"]
@@ -31,6 +36,8 @@ T = {
     "ja": {
         "app": "エアライン経営",
         "app_sub": "Airline Manager",
+        "seo_title": "エアライン経営 - 航空会社経営シミュレーションゲーム（Android）",
+        "seo_desc": "航空会社の社長になって、1機の旅客機から世界的な航空会社を育てる経営シミュレーションゲーム。実在の53機種・世界244空港・25か国。路線開設、機材購入、運賃設定、ライバルとの競争、アライアンスや買収も。広告なし・オフラインで遊べるAndroidアプリ。",
         "nav": {"index": "ホーム", "privacy": "プライバシーポリシー", "support": "サポート"},
         "nav_features": "特徴", "nav_howto": "遊び方", "nav_faq": "よくある質問",
         "todo": "【要記入】",
@@ -111,6 +118,8 @@ T = {
     "en": {
         "app": "Airline Manager",
         "app_sub": "エアライン経営",
+        "seo_title": "Airline Manager - Airline Management Simulation Game for Android",
+        "seo_desc": "Run your own airline and grow it from a single jet into a global mega carrier. 53 real aircraft, 244 airports, 25 home countries. Open routes, buy and lease aircraft, set fares, beat rival airlines, join alliances and acquire competitors. No ads, plays offline on Android.",
         "nav": {"index": "Home", "privacy": "Privacy Policy", "support": "Support"},
         "nav_features": "Features", "nav_howto": "How to Play", "nav_faq": "FAQ",
         "todo": "[TO BE FILLED]",
@@ -191,6 +200,8 @@ T = {
     "zh": {
         "app": "航空经营",
         "app_sub": "Airline Manager",
+        "seo_title": "航空经营 - 航空公司经营模拟游戏（Android）",
+        "seo_desc": "成为航空公司的社长，从一架客机起步，打造世界级的大型航空公司。收录53种真实机型、全球244个机场、25个国家。开设航线、购买和租赁飞机、设定票价、与对手竞争、加入联盟和收购。无广告，可离线游玩的Android游戏。",
         "nav": {"index": "首页", "privacy": "隐私政策", "support": "支持"},
         "nav_features": "特色", "nav_howto": "玩法", "nav_faq": "常见问题",
         "todo": "【待填写】",
@@ -297,6 +308,10 @@ def href(from_lang, from_page, to_lang, to_page, anchor=""):
     return (url or "./") + anchor
 
 
+def abs_url(lang, page):
+    return SITE_URL + rel_path(lang, page)[: -len("index.html")]
+
+
 def todo(t):
     return f'<span class="todo">{e(t["todo"])}</span>'
 
@@ -323,7 +338,7 @@ def play_button(t):
 CUR = ' aria-current="true"'
 
 
-def layout(lang, page, title, body, desc):
+def layout(lang, page, title, body, desc, extra_head=""):
     t = T[lang]
     a = "../" * rel_path(lang, page).count("/")
     h = lambda p, anchor="": href(lang, page, lang, p, anchor)
@@ -341,7 +356,10 @@ def layout(lang, page, title, body, desc):
         for l in LANGS
     )
     alternates = "\n".join(
-        f'  <link rel="alternate" hreflang="{HTML_LANG[l]}" href="{href(lang, page, l, page)}">' for l in LANGS
+        f'  <link rel="alternate" hreflang="{HTML_LANG[l]}" href="{abs_url(l, page)}">' for l in LANGS
+    ) + f'\n  <link rel="alternate" hreflang="x-default" href="{abs_url("ja", page)}">'
+    og_alt = "\n".join(
+        f'  <meta property="og:locale:alternate" content="{OG_LOCALE[l]}">' for l in LANGS if l != lang
     )
     disclaimer = "".join(f"<li>{e(x)}</li>" for x in t["disclaimer"])
     dev = CONFIG["developer"].strip()
@@ -354,13 +372,25 @@ def layout(lang, page, title, body, desc):
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{e(full_title)}</title>
   <meta name="description" content="{e(desc)}">
+  <link rel="canonical" href="{abs_url(lang, page)}">
+{alternates}
+  <meta name="theme-color" content="#0B5CAD">
+  <meta property="og:site_name" content="{e(t["app"])}">
   <meta property="og:title" content="{e(full_title)}">
   <meta property="og:description" content="{e(desc)}">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="{abs_url(lang, page)}">
+  <meta property="og:image" content="{SITE_URL}assets/og-{lang}.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="{OG_LOCALE[lang]}">
+{og_alt}
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="{a}assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="{a}assets/icon-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="{a}assets/icon-180.png">
   <link rel="stylesheet" href="{a}assets/style.css">
-{alternates}
-</head>
+{extra_head}</head>
 <body>
 <header class="site-header">
   <div class="wrap">
@@ -408,7 +438,7 @@ def page_index(lang):
     <p class="lead">{e(t["lead"])}</p>
     <div class="badges">{pills}</div>
     <div class="btn-row">{play_button(t)}</div>
-    <img class="hero-plane" src="{a}assets/img/b789.webp" alt="" width="960" height="283">
+    <img class="hero-plane" src="{a}assets/img/b789.webp" alt="Boeing 787-9" width="960" height="283">
   </div>
 </section>
 <section>
@@ -443,7 +473,34 @@ def page_index(lang):
     <div class="faq">{faq}</div>
   </div>
 </section>"""
-    return layout(lang, "index", f'{t["app"]} ({t["app_sub"]})', body, t["desc"])
+    ld = {
+        "@context": "https://schema.org",
+        "@type": "MobileApplication",
+        "name": t["app"],
+        "alternateName": t["app_sub"],
+        "description": t["seo_desc"],
+        "url": abs_url(lang, "index"),
+        "image": f"{SITE_URL}assets/og-{lang}.png",
+        "applicationCategory": "GameApplication",
+        "applicationSubCategory": "Simulation",
+        "operatingSystem": "Android 8.0+",
+        "inLanguage": ["ja", "en", "zh-Hans"],
+        "author": {"@type": "Person", "name": CONFIG["developer"]} if CONFIG["developer"].strip() else None,
+        "downloadUrl": CONFIG["play_url"].strip() or None,
+    }
+    ld = {k: v for k, v in ld.items() if v}
+    faq_ld = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": ans}}
+            for q, ans in t["faq"]
+        ],
+    }
+    head = "".join(
+        f'  <script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in (ld, faq_ld)
+    )
+    return layout(lang, "index", t["seo_title"], body, t["seo_desc"], head)
 
 
 def page_privacy(lang):
@@ -497,6 +554,17 @@ def main():
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_text(builders[page](lang), encoding="utf-8", newline="\n")
             print("wrote", out.relative_to(ROOT))
+    sitemap = ['<?xml version="1.0" encoding="UTF-8"?>',
+               '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
+    for page in PAGES:
+        alts = "".join(
+            f'<xhtml:link rel="alternate" hreflang="{HTML_LANG[l]}" href="{abs_url(l, page)}"/>' for l in LANGS
+        ) + f'<xhtml:link rel="alternate" hreflang="x-default" href="{abs_url("ja", page)}"/>'
+        for lang in LANGS:
+            sitemap.append(f"  <url><loc>{abs_url(lang, page)}</loc>{alts}</url>")
+    sitemap.append("</urlset>")
+    (ROOT / "sitemap.xml").write_text("\n".join(sitemap) + "\n", encoding="utf-8", newline="\n")
+    print("wrote sitemap.xml")
     missing = [k for k, v in CONFIG.items() if not v.strip()]
     if missing:
         print("\n未記入の項目（ページに【要記入】と表示されます）:", ", ".join(missing))
